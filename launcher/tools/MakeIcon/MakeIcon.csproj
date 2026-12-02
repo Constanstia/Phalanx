@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Makes assets\phalanx.ico (and preview PNGs) from the SVG drawings, with the launcher's own
+       SVG reader, so the icon is always the drawing in the repository. Run by build.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PhalanxLauncher.Tools</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\PhalanxLauncher\SvgArt.cs" Link="SvgArt.cs" />
+  </ItemGroup>
+
+</Project>

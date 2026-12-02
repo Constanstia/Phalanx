@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Phalanx wordmark: the word in blue, a shield set into the base of the G, between it and
+  the letters that follow. An original drawing for the Phalanx project: every letter is a
+  path drawn here, no font is used. SPDX-License-Identifier: GPL-3.0-or-later
+
+  Kept to what the launcher's own reader (src/PhalanxLauncher/SvgArt.cs) takes: paths with a
+  solid fill or stroke, no transforms, gradients or text.
+
+  Measures: baseline 74, x-height 36, capitals and ascenders 18, stroke 10.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 96" width="716" height="192">
+  <g fill="none" stroke="#2E7DFF" stroke-width="10" stroke-linejoin="round">
+    <!-- G: a ring of radius 23 about (36,46), open at the right, ending beside the shield -->
+    <path d="M52.26,29.74 A23,23 0 1 0 41.56,68.32"/>
+    <!-- u -->
+    <path d="M81,36 V57 A12,12 0 0 0 105,57 M105,36 V74"/>
+    <!-- a -->
+    <path d="M152,55 A14,14 0 1 0 124,55 A14,14 0 1 0 152,55 M152,36 V74"/>
+    <!-- r -->
+    <path d="M171,74 V36 M171,54 A13,13 0 0 1 190.5,42.74"/>
+    <!-- d -->
+    <path d="M236,55 A14,14 0 1 0 208,55 A14,14 0 1 0 236,55 M236,18 V74"/>
+    <!-- i -->
+    <path d="M255,36 V74"/>
+    <!-- a -->
+    <path d="M302,55 A14,14 0 1 0 274,55 A14,14 0 1 0 302,55 M302,36 V74"/>
+    <!-- n -->
+    <path d="M321,74 V36 M321,53 A12,12 0 0 1 345,53 V74"/>
+  </g>
+  <!-- the dot of the i -->
+  <circle cx="255" cy="24" r="6" fill="#2E7DFF"/>
+  <!-- the G's bar -->
+  <path d="M35,43 H65.8 V50.2 H35 Z" fill="#2E7DFF"/>
+  <!-- The shield at the base of the G, hung from its bar, in two halves. -->
+  <path d="M42.8,50.2 H54.3 V78.4 C48.5,75.3 42.8,69.5 42.8,61.2 Z" fill="#8CC2FF"/>
+  <path d="M54.3,50.2 H65.8 V61.2 C65.8,69.5 60.1,75.3 54.3,78.4 Z" fill="#1349B8"/>
+</svg>

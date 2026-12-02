@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Phalanx mark: the G of the wordmark with its shield, for the icon (assets/phalanx.ico is
+  made from this file by tools/MakeIcon). An original drawing for the Phalanx project.
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  Kept to what the launcher's own reader (src/PhalanxLauncher/SvgArt.cs) takes: paths with a
+  solid fill or stroke, no transforms, gradients or text.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- The G: a ring of radius 22 about (29,32), open at the right, ending beside the shield. -->
+  <path d="M44.56,16.44 A22,22 0 1 0 34.32,53.35" fill="none" stroke="#2E7DFF" stroke-width="11"/>
+  <!-- The G's bar. -->
+  <path d="M28,29 H57.5 V36 H28 Z" fill="#2E7DFF"/>
+  <!-- The shield at the base of the G, hung from its bar, in two halves. -->
+  <path d="M35.5,36 H46.5 V63 C41,60 35.5,54.5 35.5,46.5 Z" fill="#8CC2FF"/>
+  <path d="M46.5,36 H57.5 V46.5 C57.5,54.5 52,60 46.5,63 Z" fill="#1349B8"/>
+</svg>

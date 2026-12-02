@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>phalanx-launcher</AssemblyName>
+    <RootNamespace>PhalanxLauncher</RootNamespace>
+    <ApplicationIcon>..\..\assets\phalanx.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <Version>0.1.0</Version>
+    <Product>Phalanx Launcher</Product>
+    <Company>Phalanx</Company>
+    <Copyright>Copyright (C) 2026 the Phalanx contributors. GPL-3.0-or-later.</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\phalanx-wordmark.svg" LogicalName="phalanx-wordmark.svg" />
+    <EmbeddedResource Include="..\..\assets\phalanx-mark.svg" LogicalName="phalanx-mark.svg" />
+    <EmbeddedResource Include="..\..\assets\phalanx.ico" LogicalName="phalanx.ico" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="LICENSE" />
+  </ItemGroup>
+
+</Project>

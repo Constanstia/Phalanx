@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Phalanx</AssemblyName>
+    <RootNamespace>Phalanx</RootNamespace>
+    <ApplicationIcon>..\..\assets\phalanx-flame.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <Version>1.0.0</Version>
+    <Product>Phalanx</Product>
+    <Company>Phalanx</Company>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <NoWarn>$(NoWarn);WFO5001</NoWarn>
+    <!-- The engine that is packed inside Phalanx.exe and unpacked at its first start. -->
+    <EnginePath Condition="'$(EnginePath)' == ''">..\..\..\target\release\victory.exe</EnginePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(EnginePath)" LogicalName="engine.exe" />
+    <EmbeddedResource Include="..\..\assets\phalanx-flame.ico" LogicalName="phalanx.ico" />
+    <EmbeddedResource Include="..\..\assets\phalanx-banner.png" LogicalName="banner.png" />
+  </ItemGroup>
+
+</Project>
