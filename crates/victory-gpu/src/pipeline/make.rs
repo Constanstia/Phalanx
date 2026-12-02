@@ -427,7 +427,10 @@ impl Pending {
                         (None, false)
                     }
                 };
-                if !settle(&self.made, built, deferred) && self.made.get().is_none() {
+                let some = built.is_some();
+                if settle(&self.made, built, deferred) {
+                    MADE.fetch_add(u64::from(some), Ordering::Relaxed);
+                } else if self.made.get().is_none() {
                     self.defer(driver_oom);
                 }
             }
@@ -960,19 +963,50 @@ fn boost(p: &Pending, up: bool) {
 /// When a frame last reached our window, in microseconds from [`EPOCH`]
 /// plus one (0: none yet), for [`held_room`].
 static PRESENTED_US: AtomicU64 = AtomicU64::new(0);
+/// The last steady frame ([`steady`]), in the same units.
+static STEADY_US: AtomicU64 = AtomicU64::new(0);
+/// Frames at most this far apart are steady.
+const STEADY_GAP_US: u64 = 500_000;
 static EPOCH: OnceLock<Instant> = OnceLock::new();
 /// The present whose held frame was told of (one line per held frame).
 static HELD_TOLD: AtomicU64 = AtomicU64::new(0);
+
+/// Pipelines made this run (failures and put-off builds not counted).
+static MADE: AtomicU64 = AtomicU64::new(0);
 
 fn since_epoch_us() -> u64 {
     EPOCH.get_or_init(Instant::now).elapsed().as_micros() as u64
 }
 
+/// Whether a frame at `now_at` came within [`STEADY_GAP_US`] of the one at
+/// `prev_at` (both as in [`PRESENTED_US`]). A crawl's frames are not steady.
+fn steady(prev_at: u64, now_at: u64) -> bool {
+    prev_at != 0 && now_at.saturating_sub(prev_at) <= STEADY_GAP_US
+}
+
+/// Milliseconds from `at` (as in [`PRESENTED_US`]; 0: from [`EPOCH`]) to
+/// `now_us` (microseconds from [`EPOCH`]).
+fn since_ms(now_us: u64, at: u64) -> u64 {
+    now_us.saturating_sub(at.saturating_sub(1)) / 1000
+}
+
 /// A frame reached our window.
 pub(crate) fn presented() {
-    if held_limit().is_some() {
-        PRESENTED_US.store(since_epoch_us() + 1, Ordering::Relaxed);
+    let now = since_epoch_us() + 1;
+    if steady(PRESENTED_US.swap(now, Ordering::Relaxed), now) {
+        STEADY_US.store(now, Ordering::Relaxed);
     }
+}
+
+/// Milliseconds since the last steady frame; before one, since the first
+/// present or queued pipeline (the status box's clock).
+pub(crate) fn since_steady_frame_ms() -> u64 {
+    since_ms(since_epoch_us(), STEADY_US.load(Ordering::Relaxed))
+}
+
+/// Pipelines made this run.
+pub(crate) fn made() -> u64 {
+    MADE.load(Ordering::Relaxed)
 }
 
 /// How long the title may go without a present before pipeline waits stop
@@ -1830,6 +1864,22 @@ fn drained() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A steady frame came within half a second of the one before it; a
+    /// crawl's frames do not count, so the status box stays up through one.
+    #[test]
+    fn steady_frames() {
+        assert!(!steady(0, 100_000)); // no frame before it
+        assert!(steady(1_000_001, 1_500_001)); // 500 ms apart
+        assert!(!steady(1_000_001, 1_500_002)); // just over
+        assert!(!steady(1_000_001, 11_000_001)); // a 0.1 fps crawl
+    }
+
+    #[test]
+    fn since_a_frame() {
+        assert_eq!(since_ms(2_000_000, 0), 2000); // none yet: from the start
+        assert_eq!(since_ms(2_000_000, 1_500_001), 500);
+    }
 
     #[test]
     fn a_late_draw_cannot_reopen_the_next_frames_pipeline_wait_budget() {

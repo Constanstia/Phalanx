@@ -7579,6 +7579,7 @@ pub(crate) mod gaps;
 mod menu;
 pub use menu::{settings_pad_capture, settings_pad_key};
 mod panel;
+pub(crate) mod status;
 pub(crate) mod place;
 mod pacing;
 mod recycle;

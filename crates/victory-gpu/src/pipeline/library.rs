@@ -49,7 +49,7 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex, MutexGuard, OnceLock, RwLock};
 
 use windows::Win32::Graphics::Direct3D12::*;
@@ -1659,6 +1659,14 @@ pub(crate) fn note_time(key: &str, ms: u64) {
 /// Title pipeline keys requested by draws or dispatches (this run and the last).
 static USED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 static USED_CHANGED: AtomicBool = AtomicBool::new(false);
+/// How many keys the early list held when it was read (0: none from an
+/// earlier run). [`USED`] grows with this run's own use; this does not.
+static EARLY_LISTED: AtomicUsize = AtomicUsize::new(0);
+
+/// See [`EARLY_LISTED`] (for the pipeline status box).
+pub(crate) fn early_listed() -> usize {
+    EARLY_LISTED.load(Ordering::Relaxed)
+}
 
 fn used() -> std::sync::MutexGuard<'static, Option<HashSet<String>>> {
     let mut used = USED.lock().unwrap_or_else(|e| e.into_inner());
@@ -1669,6 +1677,7 @@ fn used() -> std::sync::MutexGuard<'static, Option<HashSet<String>>> {
             .unwrap_or_default();
         let set: HashSet<String> = listed.lines().filter(|l| !l.is_empty()).map(str::to_owned).collect();
         tracing::info!(pipelines = set.len(), "title pipelines to start early");
+        EARLY_LISTED.store(set.len(), Ordering::Relaxed);
         *used = Some(set);
     }
     used

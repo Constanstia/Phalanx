@@ -628,7 +628,7 @@ pub(crate) fn shaders_any(this: This, f: impl Fn(&Shader) -> bool) -> bool {
     !this.is_null() && pipeline(this).shaders.iter().any(|s| f(s))
 }
 
-/// A frame reached our window (`VICTORY_HELD_FRAME_MS`).
+/// A frame reached our window (`VICTORY_HELD_FRAME_MS`, the status box).
 #[cfg(windows)]
 pub(crate) fn presented() {
     make::presented();
@@ -638,6 +638,26 @@ pub(crate) fn presented() {
 #[cfg(windows)]
 pub(crate) fn making() -> u64 {
     make::waiting()
+}
+
+/// Host pipelines made this run.
+#[cfg(windows)]
+pub(crate) fn made() -> u64 {
+    make::made()
+}
+
+/// Milliseconds since the last steady frame (one within half a second of
+/// the frame before it); before one, since the first present or queued
+/// pipeline.
+#[cfg(windows)]
+pub(crate) fn since_steady_frame_ms() -> u64 {
+    make::since_steady_frame_ms()
+}
+
+/// How many pipelines an earlier run listed to start early (0: no list).
+#[cfg(windows)]
+pub(crate) fn early_listed() -> usize {
+    library::early_listed()
 }
 
 /// Draws and dispatches asked of pipelines left out on purpose since the last
