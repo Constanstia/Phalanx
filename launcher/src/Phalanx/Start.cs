@@ -23,7 +23,9 @@ public sealed class Start
         "VICTORY_TEXTURE_FIRST_UPLOAD_MB=0", "VICTORY_TEXTURE_ROOM_PERCENT=92",
         "VICTORY_CARD_ROOM_FOR_TARGETS_MB=1536", "VICTORY_FACE_HEADROOM_MB=0",
         "VICTORY_PORT_CONSTANTS=0", "VICTORY_ALIAS_TARGETS=0",
-        "VICTORY_DYNAMIC_SLOTS=393216", "VICTORY_SAMPLED_EVICT=1", "VICTORY_CHARACTER_WAIT=1",
+        // No VICTORY_SAMPLED_EVICT=1 (2026-12-02): sun shadows flickered once it started letting go
+        // on a full card; the engine's own default (off) stands.
+        "VICTORY_DYNAMIC_SLOTS=393216", "VICTORY_CHARACTER_WAIT=1",
         // Set 1 + 2 build (2026-12-02): big textures one level smaller, best-fit placement.
         "VICTORY_TEXTURE_QUALITY=high", "VICTORY_TEX_COMPACT=1",
     ];

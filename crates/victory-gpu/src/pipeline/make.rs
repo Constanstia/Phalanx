@@ -967,6 +967,12 @@ static PRESENTED_US: AtomicU64 = AtomicU64::new(0);
 static STEADY_US: AtomicU64 = AtomicU64::new(0);
 /// Frames at most this far apart are steady.
 const STEADY_GAP_US: u64 = 500_000;
+/// Frames in a row up to the last present that were [`steady`] (only the
+/// presenter writes it).
+static STEADY_FRAMES: AtomicU32 = AtomicU32::new(0);
+/// This many steady frames in a row count: a lone quick pair inside a crawl
+/// does not, or the status box would blink off for a second and a half.
+const STEADY_RUN: u32 = 3;
 static EPOCH: OnceLock<Instant> = OnceLock::new();
 /// The present whose held frame was told of (one line per held frame).
 static HELD_TOLD: AtomicU64 = AtomicU64::new(0);
@@ -990,10 +996,18 @@ fn since_ms(now_us: u64, at: u64) -> u64 {
     now_us.saturating_sub(at.saturating_sub(1)) / 1000
 }
 
+/// How many frames in a row, up to the one at `now_at`, were [`steady`]:
+/// `run` (the count up to `prev_at`) plus one, or none after a gap.
+fn steady_run(run: u32, prev_at: u64, now_at: u64) -> u32 {
+    if steady(prev_at, now_at) { run.saturating_add(1) } else { 0 }
+}
+
 /// A frame reached our window.
 pub(crate) fn presented() {
     let now = since_epoch_us() + 1;
-    if steady(PRESENTED_US.swap(now, Ordering::Relaxed), now) {
+    let run = steady_run(STEADY_FRAMES.load(Ordering::Relaxed), PRESENTED_US.swap(now, Ordering::Relaxed), now);
+    STEADY_FRAMES.store(run, Ordering::Relaxed);
+    if run >= STEADY_RUN {
         STEADY_US.store(now, Ordering::Relaxed);
     }
 }
@@ -1633,6 +1647,8 @@ fn start(p: &Arc<Pending>, priority: u8) {
         // alone: it would leave the pipeline to nobody.)
         AVAILABLE.notify_all();
     }
+    drop(queue);
+    crate::host::status::poke();
 }
 
 /// `VICTORY_COMPUTE_KEEP=N`: compute pipelines no draw has asked for (early
@@ -1803,6 +1819,7 @@ fn workers() -> bool {
                         } else {
                             super::library::save_while_busy();
                         }
+                        crate::host::status::poke();
                     }
                 });
             if let Err(e) = spawned {
@@ -1873,6 +1890,29 @@ mod tests {
         assert!(steady(1_000_001, 1_500_001)); // 500 ms apart
         assert!(!steady(1_000_001, 1_500_002)); // just over
         assert!(!steady(1_000_001, 11_000_001)); // a 0.1 fps crawl
+    }
+
+    /// Presents (as in [`PRESENTED_US`]) 1.4 s apart with one quick pair
+    /// among them, as near the end of a build: the pair does not count, or
+    /// the box would blink. Frames back for good count from the third.
+    #[test]
+    fn one_fast_pair_inside_a_crawl_is_not_steady() {
+        let presents = [
+            (1_000_001, false),
+            (2_400_001, false),
+            (2_500_001, false), // the quick pair
+            (3_900_001, false),
+            (4_000_001, false),
+            (4_100_001, false),
+            (4_200_001, true),
+            (4_300_001, true),
+        ];
+        let (mut prev, mut run) = (0, 0);
+        for (at, counts) in presents {
+            run = steady_run(run, prev, at);
+            prev = at;
+            assert_eq!(run >= STEADY_RUN, counts, "present at {at}");
+        }
     }
 
     #[test]

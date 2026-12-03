@@ -17613,6 +17613,7 @@ impl Host {
             Some(hwnd) => hwnd,
             None => window(width, height)?,
         };
+        status::set_window(hwnd);
         self.log_video_memory("right before the swap chain is made");
         // SAFETY: plain object creation for our window.
         unsafe {
@@ -17734,16 +17735,15 @@ struct Candidate {
     hooked: bool,
     /// Its client area is not empty.
     sized: bool,
+    /// The pipeline status box ([`status`]), never the title's.
+    status: bool,
 }
 
 /// Which of `candidates` (in z-order, topmost first) is the title's: the
 /// one our hook marked, else the first with a client area. Pure, for testing.
 fn pick_title_window(candidates: &[Candidate]) -> Option<usize> {
-    candidates
-        .iter()
-        .find(|c| c.hooked)
-        .or_else(|| candidates.iter().find(|c| c.sized))
-        .map(|c| c.hwnd)
+    let mut ours = candidates.iter().filter(|c| !c.status);
+    ours.clone().find(|c| c.hooked).or_else(|| ours.find(|c| c.sized)).map(|c| c.hwnd)
 }
 
 /// A visible top-level window of this process: the one the title made, if
@@ -17764,7 +17764,10 @@ fn title_window() -> Option<HWND> {
                 let mut area = RECT::default();
                 let sized = GetClientRect(hwnd, &mut area).is_ok() && area.right > area.left && area.bottom > area.top;
                 let hooked = !GetPropW(hwnd, TITLE_HOOK).0.is_null();
-                (*(found.0 as *mut Vec<Candidate>)).push(Candidate { hwnd: hwnd.0 as usize, hooked, sized });
+                let mut class = [0u16; 64];
+                let len = GetClassNameW(hwnd, &mut class).max(0) as usize;
+                let status = class[..len] == *status::CLASS.as_wide();
+                (*(found.0 as *mut Vec<Candidate>)).push(Candidate { hwnd: hwnd.0 as usize, hooked, sized, status });
             }
         }
         true.into()
@@ -18056,7 +18059,17 @@ mod title_window_tests {
     use super::{Candidate, pick_title_window};
 
     fn window(hwnd: usize, hooked: bool, sized: bool) -> Candidate {
-        Candidate { hwnd, hooked, sized }
+        Candidate { hwnd, hooked, sized, status: false }
+    }
+
+    /// The status box sits above the game's window in z-order and has a
+    /// client area: with no window of the title's (a presenter retried while
+    /// it shows), presenting to it would leave the screen black for good.
+    #[test]
+    fn the_status_box_is_never_the_titles_window() {
+        let status_box = Candidate { hwnd: 1, hooked: false, sized: true, status: true };
+        assert_eq!(pick_title_window(&[status_box, window(2, false, true)]), Some(2));
+        assert_eq!(pick_title_window(&[status_box]), None);
     }
 
     /// A pseudoconsole's 0x0 window above the title's in z-order.
