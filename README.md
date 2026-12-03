@@ -1,1 +1,1 @@
-V for Vecchio. V for Victory
+Victory through Phalanx
